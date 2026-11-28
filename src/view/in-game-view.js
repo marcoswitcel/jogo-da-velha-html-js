@@ -116,8 +116,13 @@ export class InGameView extends View {
   makePlayer2Choice() {
     this.lockGridInput();
 
-    this.updatePlayerDisplay(this.ctx.i18n.getTextLocale('page.in_game.deciding'));
+    // feito assim pro texto não aparecer emediatamente...
+    setTimeout(() => {
+      this.updatePlayerDisplay(this.ctx.i18n.getTextLocale('page.in_game.deciding'));
+    }, 200);
 
+    const minDelayForChoice = 500;
+    const additionalVariance = 1000;
     setTimeout(() => {
       let found = false;
       let i = 0, j = 0;
@@ -187,7 +192,7 @@ export class InGameView extends View {
       console.assert(false, "Não deveria ter passado por aqui sem nenhum espaço em branco na Grid. Avaliar");
       console.table(this.ticTacToe.grid);
       
-    }, 500 + Math.random() * 1000);
+    }, minDelayForChoice + Math.random() * additionalVariance);
   }
 
   /**
