@@ -22,6 +22,14 @@
     margin: .15em;
 }
 
+@media screen and (max-width: 365px) {
+    .app-modal .default-btn {
+        padding: .7em .8em;
+        margin: .1em;
+    }
+}
+
+
 .app-container .default-btn:hover,
 .app-modal .default-btn:hover,
 .app-container .default-btn:focus,
