@@ -1,2 +1,2 @@
 /* Gerado automaticamente */
-export const version = "2025.12.20-2";
+export const version = "2026.11.27-1";
