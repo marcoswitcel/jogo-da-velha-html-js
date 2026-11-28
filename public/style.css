@@ -222,7 +222,7 @@ html, body {
     left: 50%;
     transform: translate(-50%, -50%);
     display: block;
-    width: 80VW;
+    width: 85VW;
     max-width: 485px;
     background-color: var(--bg-color);
     padding: 1em;

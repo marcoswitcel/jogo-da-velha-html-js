@@ -17,6 +17,11 @@
     transition: all .1s ease-out;
 }
 
+.app-modal .default-btn {
+    padding: .7em 1em;
+    margin: .15em;
+}
+
 .app-container .default-btn:hover,
 .app-modal .default-btn:hover,
 .app-container .default-btn:focus,
