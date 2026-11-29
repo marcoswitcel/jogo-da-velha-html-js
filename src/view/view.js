@@ -41,10 +41,18 @@ export class View {
    * @returns {void}
    */
   setup() {}
+
   /**
    * @returns {void}
    */
   cleanup() {}
+
+  /**
+   * 
+   * @param {number} timestamp 
+   * @returns {void}
+   */
+  update(timestamp) {}
 
   /**
    * 

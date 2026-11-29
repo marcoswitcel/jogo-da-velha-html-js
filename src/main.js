@@ -11,7 +11,7 @@ context.loadConfig();
 
 context.queueToChange(new MenuView(context));
 
-requestAnimationFrame(function managmentLoop() {
+requestAnimationFrame(function managmentLoop(timestamp) {
 
   if (context.queuedForEntering.length) {
     const view = context.queuedForEntering.shift();
@@ -27,6 +27,8 @@ requestAnimationFrame(function managmentLoop() {
     context.attachElementsToContainer(view);
   }
 
+  if (context.currentView) context.currentView.update(timestamp);
+
   if (context.queuedForEnteringModal.length) {
     const view = context.queuedForEnteringModal.shift();
     if (context.currentModalView) {
@@ -38,6 +40,8 @@ requestAnimationFrame(function managmentLoop() {
     // @note João, adicionar a history state?
     context.attachElementsToModal(view);
   }
+
+  if (context.currentModalView) context.currentModalView.update(timestamp);
 
   requestAnimationFrame(managmentLoop);
 });

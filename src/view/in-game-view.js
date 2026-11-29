@@ -28,6 +28,17 @@ export class InGameView extends View {
   gridCellElements;
 
   /**
+   * @type {boolean}
+   * @private
+   */
+  displayingPausedModal = false;
+
+  /**
+   * @type {{ runAfterTimestamp: number, awaitPause: boolean, callback: () => void }[]}
+   */
+  queuedToRun = [];
+
+  /**
    * @param {AppContext} ctx 
    * @param {1|2} playerMode
    */
@@ -76,13 +87,40 @@ export class InGameView extends View {
 
   /**
    * 
+   * @param {number} timestamp 
+   */
+  update(timestamp) {
+    if (this.queuedToRun.length === 0) return;
+
+    /**
+     * @type {typeof this.queuedToRun}
+     */
+    const stillQueuedToRun = [];
+
+    for (const entry of this.queuedToRun) {
+      if (entry.runAfterTimestamp > timestamp || (this.displayingPausedModal && entry.awaitPause)) {
+        stillQueuedToRun.push(entry);
+      } else {
+        try {
+          entry.callback();
+        } catch (ex) {
+          console.error(ex);
+        }
+      }
+    }
+
+    this.queuedToRun = stillQueuedToRun;
+  }
+
+  /**
+   * 
    * @param {KeyboardEvent} e 
    */
   handleKeyUp = (e) => {
     if (e.code === 'Escape') {
-      if (this.ctx.isModalOpen()) {
-        this.ctx.hiddeModal();
-      } else {
+      if (this.displayingPausedModal) {
+        this.closePausedModal();
+      } else if (!this.ctx.isModalOpen()) {
         this.openPausedModal();
       }
     }
@@ -117,13 +155,13 @@ export class InGameView extends View {
     this.lockGridInput();
 
     // feito assim pro texto não aparecer emediatamente...
-    setTimeout(() => {
+    this.setTimeout(200, true, () => {
       this.updatePlayerDisplay(this.ctx.i18n.getTextLocale('page.in_game.deciding'));
-    }, 200);
+    });
 
     const minDelayForChoice = 500;
     const additionalVariance = 1000;
-    setTimeout(() => {
+    this.setTimeout(minDelayForChoice + Math.random() * additionalVariance, true, () => {
       let found = false;
       let i = 0, j = 0;
       let filledSpots = this.ticTacToe.countFilledSpots();
@@ -192,7 +230,7 @@ export class InGameView extends View {
       console.assert(false, "Não deveria ter passado por aqui sem nenhum espaço em branco na Grid. Avaliar");
       console.table(this.ticTacToe.grid);
       
-    }, minDelayForChoice + Math.random() * additionalVariance);
+    });
   }
 
   /**
@@ -318,13 +356,40 @@ export class InGameView extends View {
    * @private
    */
   openPausedModal() {
+    this.displayingPausedModal = true;
+
     this.ctx.confirm(this.ctx.i18n.getTextLocale('page.in_game.paused'), this.ctx.i18n.getTextLocale('page.in_game.what_do_you_want_to_do'), {
       confirmDescription: this.ctx.i18n.getTextLocale('page.in_game.resume_play'),
       declineDescription: this.ctx.i18n.getTextLocale('global.back_to_menu'),
-      confirm: () => {},
+      confirm: () => {
+        this.closePausedModal();
+      },
       decline: () => {
         this.ctx.queueToChange(new MenuView(this.ctx));
       },
+    });
+  }
+
+  /**
+   * @private
+   */
+  closePausedModal() {
+    this.displayingPausedModal = false;
+
+    this.ctx.hiddeModal();
+  }
+
+  /**
+   * 
+   * @param {number} timeout 
+   * @param {boolean} awaitPause 
+   * @param {() => void} callback 
+   */
+  setTimeout(timeout, awaitPause, callback) {
+    this.queuedToRun.push({ 
+      runAfterTimestamp: performance.now() + timeout,
+      awaitPause: awaitPause,
+      callback: callback,
     });
   }
 }

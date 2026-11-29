@@ -184,6 +184,7 @@ export class AppContext {
   }
 
   hiddeModal() {
+    console.assert(this.isModalOpen(), 'Não deve chamar `hiddeModal` quando não há modais abertos');
     this.rootModalElement.classList.add('app-modal__hidden');
   }
 
