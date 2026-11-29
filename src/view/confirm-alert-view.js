@@ -3,6 +3,11 @@ import { View } from './view.js';
 
 const DELAY_DISPATCH_CLOSE = 50;
 
+/**
+ * @todo João, considerar criar uma view base para os modais e talvez incluir um elemento container dentro do modal,
+ * assim os modais não largaria seu layout direto no "overlay" e não precisariam definir o código que especifica
+ * centralização toda vez... num geral ainda daria pra ter tamanhos diferentes.
+ */
 export class ConfirmAlertView extends View {
   /**
    * @type {string}
